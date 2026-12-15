@@ -14,6 +14,13 @@ This file is the durable handoff for future coding agents. Keep it current when 
 - The site intentionally has no service worker or application-level offline cache. Cloudflare Pages and Vite's hashed assets provide normal HTTP/CDN caching without risking stale API data.
 - `src/main.tsx` retains best-effort cleanup for the former root service worker and `lisjaki-turnir-*` caches. Keep it long enough for infrequent returning visitors to receive the cleanup.
 
+## Git identity and signing
+
+- Use `martic.gasper@gmail.com` for Gašper's commits in this repository. Do not use a work email.
+- Always cryptographically sign commits, including commits created by agents or content publishing tools. Keep repository-local `commit.gpgsign=true` and use `git commit -S` where appropriate.
+- The current GPG signing key is `F5C5F22A6EEC5B0B941FF9E7A0657C792AC6DA87`, registered on GitHub with the verified personal email.
+- Verify new signatures before pushing. If signing fails, resolve the signing problem; never silently disable signing or create an unsigned replacement.
+
 ## Article and gallery photos
 
 - Always look first in `~/Pictures/lisjaki` (`/Users/gasperm/Pictures/lisjaki`) for article and album media. Each subfolder represents one event.
