@@ -19,7 +19,7 @@ const Zasebnost = () => (
   <div className="min-h-screen bg-background">
     <Navbar />
 
-    <main className="pt-16 md:pt-20">
+    <main className="pt-14 md:pt-16">
       <header className="border-b border-border/60 bg-secondary/60 py-14 md:py-20">
         <div className="container mx-auto max-w-3xl px-4">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-accent px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-primary">

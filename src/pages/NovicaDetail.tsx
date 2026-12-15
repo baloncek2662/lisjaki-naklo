@@ -68,7 +68,7 @@ const NovicaDetail = () => {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <main className="pt-20 md:pt-24">
+        <main className="pt-[4.5rem] md:pt-20">
           <div className="container mx-auto px-4 py-16 text-center">
             <h1 className="text-2xl font-bold text-foreground mb-4">Novica ni najdena</h1>
             <Link to="/novice">
@@ -92,7 +92,7 @@ const NovicaDetail = () => {
 
       <main>
         {/* Hero Image */}
-        <div className="relative h-64 md:h-96 overflow-hidden mt-16 md:mt-20">
+        <div className="relative h-64 md:h-96 overflow-hidden mt-14 md:mt-16">
           <img
             src={article.image}
             alt={article.title}

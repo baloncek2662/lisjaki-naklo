@@ -28,15 +28,15 @@ const Navbar = () => {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
       <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16 md:h-20">
+        <div className="flex items-center justify-between h-14 md:h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-3">
+          <Link to="/" className="flex items-center gap-2.5">
             <img
               src={logo}
               alt="Lisjaki Naklo Logo"
-              className="h-10 w-10 md:h-12 md:w-12 rounded-full object-cover"
+              className="h-8 w-8 md:h-9 md:w-9 rounded-full object-cover"
             />
-            <span className="font-bold text-lg md:text-xl text-foreground">
+            <span className="font-bold text-base md:text-lg text-foreground">
               ŠD Lisjaki Naklo
             </span>
           </Link>
@@ -67,7 +67,7 @@ const Navbar = () => {
 
           {/* CTA Button - Contact */}
           <div className="hidden lg:block">
-            <Button variant="default" size="lg" asChild>
+            <Button variant="default" size="sm" className="px-5" asChild>
               <a href="mailto:lisjaki.naklo@gmail.com" className="flex items-center gap-2">
                 <Mail size={18} />
                 Kontakt
@@ -77,9 +77,11 @@ const Navbar = () => {
 
           {/* Mobile Menu Button */}
           <button
-            className="lg:hidden p-2 text-foreground"
+            className="lg:hidden flex h-11 w-11 items-center justify-center text-foreground"
             onClick={() => setIsOpen(!isOpen)}
             aria-label="Toggle menu"
+            aria-expanded={isOpen}
+            aria-controls="mobile-navigation"
           >
             {isOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
@@ -87,14 +89,14 @@ const Navbar = () => {
 
         {/* Mobile Navigation */}
         {isOpen && (
-          <div className="lg:hidden py-4 border-t border-border animate-fade-in">
-            <div className="flex flex-col gap-4">
+          <div id="mobile-navigation" className="lg:hidden py-2 border-t border-border animate-fade-in">
+            <div className="flex flex-col gap-1">
               {navLinks.map((link) => (
                 link.isAnchor ? (
                   <a
                     key={link.name}
                     href={link.href}
-                    className="text-base font-medium text-muted-foreground hover:text-primary transition-colors py-2"
+                    className="flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors py-2"
                     onClick={() => handleNavClick(link.href, link.isAnchor)}
                   >
                     {link.name}
@@ -103,14 +105,14 @@ const Navbar = () => {
                   <Link
                     key={link.name}
                     to={link.href}
-                    className="text-base font-medium text-muted-foreground hover:text-primary transition-colors py-2"
+                    className="flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors py-2"
                     onClick={() => setIsOpen(false)}
                   >
                     {link.name}
                   </Link>
                 )
               ))}
-              <Button variant="default" size="lg" className="mt-4 w-full" asChild>
+              <Button variant="default" size="lg" className="mt-2 w-full" asChild>
                 <a href="mailto:lisjaki.naklo@gmail.com" className="flex items-center justify-center gap-2">
                   <Mail size={18} />
                   Kontakt

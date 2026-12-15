@@ -103,7 +103,7 @@ const Turnir = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <main className="pt-16 md:pt-20">
+      <main className="pt-14 md:pt-16">
         <section className="relative overflow-hidden bg-foreground text-background">
           <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-primary/30 blur-3xl" />
           <div className="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full border-[48px] border-primary/10" />

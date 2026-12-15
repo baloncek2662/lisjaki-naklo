@@ -106,7 +106,7 @@ const Statistika = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
 
-      <main className="pt-16 md:pt-20">
+      <main className="pt-14 md:pt-16">
         <section className="bg-secondary py-12 md:py-16">
           <div className="container mx-auto px-4">
             <div className="flex items-center gap-3 mb-2">

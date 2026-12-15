@@ -70,7 +70,7 @@ const GalerijaEvent = () => {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <main className="pt-16 md:pt-20">
+        <main className="pt-14 md:pt-16">
           <div className="container mx-auto px-4 py-16 text-center">
             <h1 className="text-2xl font-bold text-foreground mb-4">
               Album ni najden
@@ -91,7 +91,7 @@ const GalerijaEvent = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <main className="pt-16 md:pt-20">
+      <main className="pt-14 md:pt-16">
         {/* Header */}
         <section className="bg-charcoal text-primary-foreground py-12 md:py-16">
           <div className="container mx-auto px-4">

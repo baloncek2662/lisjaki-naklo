@@ -23,73 +23,59 @@ const MatchCard = ({ match }: { match: PlayedMatch | UpcomingMatch }) => {
   const isDraw = isPlayed && match.homeScore === match.awayScore;
 
   return (
-    <Card id={`tekma-${match.id}`} className="scroll-mt-24 border-border hover:shadow-elevated transition-all duration-300">
-      <CardContent className="p-6">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2 text-muted-foreground text-sm">
-            <Calendar size={16} />
-            {match.date}
+    <Card id={`tekma-${match.id}`} className="scroll-mt-20 rounded-none border-0 bg-transparent shadow-none transition-colors hover:bg-secondary/40">
+      <CardContent className="p-3 sm:px-4">
+        <div className="grid h-32 grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 sm:h-28 md:h-16 md:grid-cols-[10rem_minmax(0,1fr)_10rem] md:grid-rows-2 md:gap-x-5">
+          <div className="col-start-1 row-start-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-muted-foreground text-xs">
+            <Calendar size={14} className="shrink-0" />
+            <span>{match.date}</span>
             {"time" in match && match.time && <span>• {match.time}</span>}
           </div>
           {isPlayed && (
-            <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+            <span className={`col-start-2 row-start-1 justify-self-end rounded-full px-2.5 py-0.5 text-xs font-medium md:col-start-3 ${
               lisjakiWon ? "bg-green-100 text-green-700" : isDraw ? "bg-yellow-100 text-yellow-700" : "bg-red-100 text-red-700"
             }`}>
               {lisjakiWon ? "Zmaga" : isDraw ? "Neodločeno" : "Poraz"}
             </span>
           )}
-        </div>
-
-        <div className="flex items-center justify-between">
-          <div className="flex-1 text-center">
-            <p className={`font-bold text-lg ${match.home === "Lisjaki Naklo" ? "text-primary" : "text-foreground"}`}>
+          <div className="col-span-2 row-start-2 grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 py-1 md:col-span-1 md:col-start-2 md:row-span-2 md:row-start-1 md:gap-4">
+            <p className={`min-w-0 break-words text-right font-bold text-sm sm:text-base ${match.home === "Lisjaki Naklo" ? "text-primary" : "text-foreground"}`}>
               {match.home}
             </p>
-          </div>
 
-          <div className="px-6">
-            {isPlayed ? (
-              <div className="flex items-center gap-2 text-2xl font-bold">
-                <span className={match.home === "Lisjaki Naklo" ? "text-primary" : "text-foreground"}>
-                  {match.homeScore}
-                </span>
-                <span className="text-muted-foreground">:</span>
-                <span className={match.away === "Lisjaki Naklo" ? "text-primary" : "text-foreground"}>
-                  {match.awayScore}
-                </span>
-              </div>
-            ) : (
-              <span className="text-muted-foreground font-medium">vs</span>
-            )}
-          </div>
+            <div className="min-w-[4.5rem] rounded-md bg-secondary px-2 py-1 text-center">
+              {isPlayed ? (
+                <div className="flex items-center justify-center gap-1.5 font-numeric text-xl font-semibold leading-7 tabular-nums">
+                  <span className={match.home === "Lisjaki Naklo" ? "text-primary" : "text-foreground"}>
+                    {match.homeScore}
+                  </span>
+                  <span className="text-muted-foreground">:</span>
+                  <span className={match.away === "Lisjaki Naklo" ? "text-primary" : "text-foreground"}>
+                    {match.awayScore}
+                  </span>
+                </div>
+              ) : (
+                <span className="text-muted-foreground font-medium leading-7">vs</span>
+              )}
+            </div>
 
-          <div className="flex-1 text-center">
-            <p className={`font-bold text-lg ${match.away === "Lisjaki Naklo" ? "text-primary" : "text-foreground"}`}>
+            <p className={`min-w-0 break-words text-left font-bold text-sm sm:text-base ${match.away === "Lisjaki Naklo" ? "text-primary" : "text-foreground"}`}>
               {match.away}
             </p>
           </div>
-        </div>
 
-        <div className="flex items-center justify-center gap-2 mt-4 text-muted-foreground text-sm">
-          <MapPin size={14} />
-          {match.location}
-        </div>
+          <div className="col-start-1 row-start-3 flex min-w-0 items-center gap-1.5 text-muted-foreground text-xs md:row-start-2">
+            <MapPin size={13} className="shrink-0" />
+            <span>{match.location}</span>
+          </div>
 
-        {isPlayed && match.details && (
-          <>
-            <div className={expanded ? "mt-4" : "hidden"}>
-              <div className="border-t border-border pt-4">
-                <div className="flex gap-6">
-                  <MatchTeamDetails name={match.home} details={match.details.home} />
-                  <div className="w-px bg-border shrink-0" />
-                  <MatchTeamDetails name={match.away} details={match.details.away} />
-                </div>
-              </div>
-            </div>
-
+          {isPlayed && match.details && (
             <button
+              type="button"
               onClick={() => setExpanded(!expanded)}
-              className="mt-4 w-full flex items-center justify-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary transition-colors"
+              aria-expanded={expanded}
+              aria-controls={`tekma-${match.id}-details`}
+              className="col-start-2 row-start-3 flex min-h-11 items-center justify-end gap-1 rounded text-xs font-medium text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:col-start-3 md:row-start-2 md:min-h-7"
             >
               {expanded ? (
                 <><ChevronUp size={14} /> Skrij podrobnosti</>
@@ -97,7 +83,17 @@ const MatchCard = ({ match }: { match: PlayedMatch | UpcomingMatch }) => {
                 <><ChevronDown size={14} /> Pokaži podrobnosti</>
               )}
             </button>
-          </>
+          )}
+        </div>
+
+        {isPlayed && match.details && (
+          <div id={`tekma-${match.id}-details`} hidden={!expanded} className="mt-3 border-t border-border pt-4">
+            <div className="flex gap-4 sm:gap-6">
+              <MatchTeamDetails name={match.home} details={match.details.home} />
+              <div className="w-px bg-border shrink-0" />
+              <MatchTeamDetails name={match.away} details={match.details.away} />
+            </div>
+          </div>
         )}
       </CardContent>
     </Card>
@@ -152,16 +148,16 @@ const Tekme = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
 
-      <main className="pt-16 md:pt-20">
-        <section className="bg-secondary py-12 md:py-16">
+      <main className="pt-14 md:pt-16">
+        <section className="bg-secondary py-6 md:py-8">
           <div className="container mx-auto px-4">
-            <h1 className="text-3xl md:text-4xl font-bold text-secondary-foreground mb-4">
+            <h1 className="text-3xl md:text-4xl font-bold text-secondary-foreground mb-2">
               Tekme in lestvica
             </h1>
-            <p className="text-muted-foreground text-lg">
+            <p className="text-muted-foreground">
               {scope === "other" ? "Veliki nogomet" : scope === "all" ? "Vse tekme" : "Liga malega nogometa"}
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-3">
               <SeasonSelect value={scope} onChange={selectCompetition} includeAll includeOther />
               {isLeagueSeason && <a href={leagueSources[season]} target="_blank" rel="noopener noreferrer" className="text-sm text-primary underline">Vir: Športna zveza Radovljica</a>}
             </div>
@@ -169,10 +165,10 @@ const Tekme = () => {
         </section>
 
         <Tabs value={tab} onValueChange={selectTab}>
-          <div className="container mx-auto px-4 pt-6">
-            <TabsList aria-label="Tekme in lestvica" className="h-12">
-              <TabsTrigger value="matches" className="px-6 py-2">Tekme</TabsTrigger>
-              <TabsTrigger value="standings" className="px-6 py-2">Lestvica</TabsTrigger>
+          <div className="container mx-auto px-4 pt-4">
+            <TabsList aria-label="Tekme in lestvica" className="h-11">
+              <TabsTrigger value="matches" className="px-5 py-2">Tekme</TabsTrigger>
+              <TabsTrigger value="standings" className="px-5 py-2">Lestvica</TabsTrigger>
             </TabsList>
           </div>
           <TabsContent value="standings"><StandingsTable season={season} showSeasonLink={false} /></TabsContent>
@@ -184,15 +180,15 @@ const Tekme = () => {
               </div>
             </div>}
             {(!isLeagueSeason || season === activeSeason) && fixtures.length > 0 && (
-              <section className="py-12 md:py-16">
+              <section className="py-6 md:py-8">
                 <div className="container mx-auto px-4">
-                  <div className="flex items-center gap-3 mb-8">
+                  <div className="flex items-center gap-3 mb-4">
                     <Calendar className="text-primary" size={28} />
                     <h2 className="text-2xl md:text-3xl font-bold text-foreground">
                       Prihajajoče Tekme
                     </h2>
                   </div>
-                  <div className="grid gap-4">
+                  <div className="divide-y divide-border/50 overflow-hidden rounded-xl bg-card">
                     {fixtures.map((match) => (
                       <MatchCard key={match.id} match={match} />
                     ))}
@@ -202,25 +198,25 @@ const Tekme = () => {
             )}
 
             {pending.length > 0 && (
-              <section className="pb-12">
+              <section className="py-6 md:py-8">
                 <div className="container mx-auto px-4">
                   <h2 className="mb-3 text-2xl font-bold">Čakamo na rezultat</h2>
                   {isLeagueSeason && <p className="mb-6 text-muted-foreground">Rezultat še ni objavljen pri organizatorju lige.</p>}
-                  <div className="grid gap-4">{pending.map((match) => <MatchCard key={match.id} match={match} />)}</div>
+                  <div className="divide-y divide-border/50 overflow-hidden rounded-xl bg-card">{pending.map((match) => <MatchCard key={match.id} match={match} />)}</div>
                 </div>
               </section>
             )}
 
-            <section className="py-12 md:py-16 bg-muted/30">
+            <section className="py-6 md:py-8 bg-secondary">
               <div className="container mx-auto px-4">
-                <div className="flex items-center gap-3 mb-8">
+                <div className="flex items-center gap-3 mb-4">
                   <Trophy className="text-primary" size={28} />
                   <h2 className="text-2xl md:text-3xl font-bold text-foreground">
                     Odigrane Tekme
                   </h2>
                 </div>
                 {results.length === 0 && <p className="text-muted-foreground">{club ? "Ni zabeleženih tekem proti temu klubu." : "Ni odigranih tekem."}</p>}
-                <div className="grid gap-4">
+                <div className="divide-y divide-border/50 overflow-hidden rounded-xl bg-card">
                   {results.map((match) => (
                     <MatchCard key={match.id} match={match} />
                   ))}

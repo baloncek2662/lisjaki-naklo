@@ -110,7 +110,7 @@ const MatchCenter = () => {
                     </div>
 
                     <div className="px-4 text-center">
-                      <div className="text-4xl font-extrabold text-foreground">
+                      <div className="font-numeric text-4xl font-bold tabular-nums text-foreground">
                         {lastResult.homeScore}{" "}
                         <span className="text-muted-foreground">:</span>{" "}
                         {lastResult.awayScore}
