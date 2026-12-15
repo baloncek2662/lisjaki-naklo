@@ -102,6 +102,14 @@ const Statistika = () => {
       sortKey === key ? "text-primary" : "text-muted-foreground"
     }`;
 
+  const matches = () => {
+    const cnt = recordedMatches.length % 100;
+    if (cnt === 1) return "tekma"
+    else if (cnt === 2) return "tekmi"
+    else if (cnt === 3 || cnt === 4) return "tekme"
+    return "tekem";
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -116,7 +124,7 @@ const Statistika = () => {
               </h1>
             </div>
             <p className="text-muted-foreground text-lg">
-              {selectedLeague ? `${season} · Liga ${selectedLeague.group}` : season === "other" ? "Ostalo" : "Vse tekme"} · {recordedMatches.length} tekem z evidenco
+              {selectedLeague ? `${season} · Liga ${selectedLeague.group}` : season === "other" ? "Ostalo" : "Vse tekme"} · {recordedMatches.length} {matches()} z evidenco
             </p>
             <div className="mt-6"><SeasonSelect value={season} onChange={setSeason} includeAll includeOther /></div>
             {statisticsStartDate && (
