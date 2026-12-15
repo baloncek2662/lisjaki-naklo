@@ -1,29 +1,21 @@
 import { useState } from "react";
 import { Menu, X, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { NavLink } from "@/components/NavLink";
 import logo from "@/assets/lisjaki-logo.jpg";
 
 const navLinks = [
-  { name: "Domov", href: "/", isAnchor: true },
-  { name: "Tekme in lestvica", href: "/tekme", isAnchor: false },
-  { name: "Statistika", href: "/statistika", isAnchor: false },
-  { name: "Turnir", href: "/turnir", isAnchor: false },
-  { name: "Novice", href: "/novice", isAnchor: false },
-  { name: "Galerija", href: "/galerija", isAnchor: false },
+  { name: "Domov", href: "/" },
+  { name: "Tekme in lestvica", href: "/tekme" },
+  { name: "Statistika", href: "/statistika" },
+  { name: "Turnir", href: "/turnir" },
+  { name: "Novice", href: "/novice" },
+  { name: "Galerija", href: "/galerija" },
 ];
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const location = useLocation();
-
-  const handleNavClick = (href: string, isAnchor: boolean) => {
-    setIsOpen(false);
-    if (isAnchor && location.pathname === "/") {
-      const element = document.querySelector(href.replace("/", ""));
-      element?.scrollIntoView({ behavior: "smooth" });
-    }
-  };
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
@@ -44,24 +36,15 @@ const Navbar = () => {
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center gap-5">
             {navLinks.map((link) => (
-              link.isAnchor ? (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
-                  onClick={() => handleNavClick(link.href, link.isAnchor)}
-                >
-                  {link.name}
-                </a>
-              ) : (
-                <Link
-                  key={link.name}
-                  to={link.href}
-                  className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
-                >
-                  {link.name}
-                </Link>
-              )
+              <NavLink
+                key={link.name}
+                to={link.href}
+                end={link.href === "/"}
+                className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
+                activeClassName="text-primary underline decoration-2 underline-offset-8"
+              >
+                {link.name}
+              </NavLink>
             ))}
           </div>
 
@@ -92,25 +75,16 @@ const Navbar = () => {
           <div id="mobile-navigation" className="lg:hidden py-2 border-t border-border animate-fade-in">
             <div className="flex flex-col gap-1">
               {navLinks.map((link) => (
-                link.isAnchor ? (
-                  <a
-                    key={link.name}
-                    href={link.href}
-                    className="flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors py-2"
-                    onClick={() => handleNavClick(link.href, link.isAnchor)}
-                  >
-                    {link.name}
-                  </a>
-                ) : (
-                  <Link
-                    key={link.name}
-                    to={link.href}
-                    className="flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors py-2"
-                    onClick={() => setIsOpen(false)}
-                  >
-                    {link.name}
-                  </Link>
-                )
+                <NavLink
+                  key={link.name}
+                  to={link.href}
+                  end={link.href === "/"}
+                  className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-muted-foreground hover:text-primary transition-colors py-2"
+                  activeClassName="bg-primary/10 text-primary"
+                  onClick={() => setIsOpen(false)}
+                >
+                  {link.name}
+                </NavLink>
               ))}
               <Button variant="default" size="lg" className="mt-2 w-full" asChild>
                 <a href="mailto:lisjaki.naklo@gmail.com" className="flex items-center justify-center gap-2">
