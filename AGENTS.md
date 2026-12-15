@@ -16,9 +16,8 @@ This file is the durable handoff for future coding agents. Keep it current when 
 
 ## Git identity and signing
 
-- Use `martic.gasper@gmail.com` for Gašper's commits in this repository. Do not use a work email.
+- Use the actual contributor's Git identity and signing key. Keep personal email addresses and key configuration in local Git configuration, not shared repository instructions. Agents must not reuse another contributor's identity.
 - Always cryptographically sign commits, including commits created by agents or content publishing tools. Keep repository-local `commit.gpgsign=true` and use `git commit -S` where appropriate.
-- The current GPG signing key is `F5C5F22A6EEC5B0B941FF9E7A0657C792AC6DA87`, registered on GitHub with the verified personal email.
 - Verify new signatures before pushing. If signing fails, resolve the signing problem; never silently disable signing or create an unsigned replacement.
 
 ## Article and gallery photos
