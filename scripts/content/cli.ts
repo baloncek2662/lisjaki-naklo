@@ -4,7 +4,7 @@ import os from 'node:os';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { z } from 'zod';
-import { article, displayDate, event, match, mergeLeague, normalize, player, resolvePlayer, settings, slug, updateStandings, upsertMatch } from './model';
+import { article, displayDate, event, match, mergeLeague, normalize, otherCategory, player, resolvePlayer, settings, slug, updateStandings, upsertMatch } from './model';
 import { parseLeague } from './league';
 import { audit, commit, load, publicPath, safePath, type Store } from './store';
 
@@ -63,7 +63,7 @@ async function leagueHTML(file?:string, season=data.settings.activeSeason) {
 }
 async function apply(command:string,input:unknown) {
   if(command==='match upsert') {
-    const raw=z.object({id:z.number().int(),season:z.string().optional(),kickoff:z.string().optional(),home:z.string().optional(),away:z.string().optional(),location:z.string().optional(),homeScore:z.number().int().nonnegative().optional(),awayScore:z.number().int().nonnegative().optional(),details:z.unknown().optional(),absent:z.string().array().optional()}).strict().parse(input);
+    const raw=z.object({id:z.number().int(),season:z.string().optional(),category:otherCategory.optional(),kickoff:z.string().optional(),home:z.string().optional(),away:z.string().optional(),location:z.string().optional(),homeScore:z.number().int().nonnegative().optional(),awayScore:z.number().int().nonnegative().optional(),details:z.unknown().optional(),absent:z.string().array().optional()}).strict().parse(input);
     const existing=[...data.matches.played,...data.matches.upcoming,...data.matches.pending].find(m=>m.id===raw.id);
     const {absent,details,...patch}=raw;
     const base={...existing,...patch,season:raw.season??existing?.season??data.settings.activeSeason};
@@ -91,7 +91,7 @@ async function apply(command:string,input:unknown) {
     }
     if(command!=='standings sync') {const merged=mergeLeague(data.matches,imported.matches,season,Date.now());data.matches=merged.data;notices.push(...merged.conflicts);}
   } else if(command==='roster upsert') {
-    const raw=z.object({initials:z.string(),name:z.string().optional(),number:z.number().int().nonnegative().optional(),opponent:z.boolean().optional(),aliases:z.string().array().optional()}).strict().parse(input);
+    const raw=player.partial().extend({initials:player.shape.initials,aliases:z.string().array().optional()}).parse(input);
     const {aliases,...patch}=raw;
     const entry=player.parse({...data.players.find(p=>p.initials===raw.initials),...patch});
     data.players=data.players.filter(p=>p.initials!==entry.initials);data.players.push(entry);

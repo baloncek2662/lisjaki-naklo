@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { parseLeague } from './league';
 import { displayTime, mergeLeague, updateStandings, resolvePlayer, validateStandings } from './model';
 import { audit, load } from './store';
-import { matchOutcome, recentForm, normalizeClub, isClubMatch, matchesURL } from '../../src/lib/football-results';
+import { matchOutcome, recentForm, normalizeClub, isClubMatch, matchesScope, matchesURL } from '../../src/lib/football-results';
 import { galleryImageURL } from '../../src/lib/gallery-images';
 
 const root=process.cwd(), data=load(root);
@@ -49,7 +49,7 @@ assert.equal(galleryImageURL('https://example.com/a.jpg',640,'thumbnail',true),'
 assert.equal(audit(root,data).errors.length,0);
 
 // Form uses kickoff order, the selected season and the club's perspective.
-const sample=data.matches.played.find(match=>match.home===data.settings.club)!;
+const sample=data.matches.played.find(match=>match.season==='2026/27' && match.category!=='other' && match.home===data.settings.club)!;
 const confirmedForm=parseLeague(html,data.settings,sample.season,'2026-10-12',[],[sample]);
 assert(confirmedForm.standings.rows.find(row=>row.isHighlighted)?.form?.some(entry=>entry.matchId===sample.id));
 assert(confirmedForm.standings.rows.find(row=>normalizeClub(row.team)===normalizeClub(sample.away))?.form?.some(entry=>entry.matchId===sample.id));
@@ -59,7 +59,15 @@ assert.equal(matchOutcome({...sample,home:data.settings.club,homeScore:0,awaySco
 assert.equal(matchOutcome({...sample,home:'Other',away:data.settings.club,homeScore:1,awayScore:2}),'win');
 assert.equal(normalizeClub('LISJAKI NAKLO'),normalizeClub('Lisjaki Naklo'));
 assert(isClubMatch({...sample,away:'ŠD Gorje'},'SD GORJE'));
-const expectedForm=data.matches.played.filter(match=>match.season===data.settings.activeSeason).sort((a,b)=>b.kickoff.localeCompare(a.kickoff)||b.id-a.id).slice(0,5).reverse();
+const nonLeagueMatch={...sample,id:999998,category:'other' as const};
+assert(matchesScope(nonLeagueMatch,'other'));
+assert(matchesScope(nonLeagueMatch,'all'));
+assert(!matchesScope(nonLeagueMatch,sample.season));
+assert(!matchesScope(sample,'other'));
+assert(matchesScope(sample,'all'));
+const nonLeagueForm=parseLeague(html,data.settings,sample.season,'2026-10-12',[],[nonLeagueMatch]);
+assert(nonLeagueForm.standings.rows.every(row=>!row.form?.some(entry=>entry.matchId===nonLeagueMatch.id)));
+const expectedForm=data.matches.played.filter(match=>match.category!=='other' && match.season===data.settings.activeSeason).sort((a,b)=>b.kickoff.localeCompare(a.kickoff)||b.id-a.id).slice(0,5).reverse();
 assert.deepEqual(recentForm([...data.matches.played].reverse(),data.settings.activeSeason),expectedForm);
 assert.deepEqual(recentForm(data.matches.played,'unknown'),[]);
 const clubURL=new URL(matchesURL('2025/26','ŠD Podnart'),'https://example.com');
@@ -67,6 +75,7 @@ assert.equal(clubURL.searchParams.get('club'),'ŠD Podnart');
 assert.equal(clubURL.searchParams.get('season'),'2025/26');
 assert(!new URL(matchesURL('2025/26','LISJAKI NAKLO'),'https://example.com').searchParams.has('club'));
 assert.equal(new URL(matchesURL('2026/27',undefined,123),'https://example.com').hash,'#tekma-123');
+assert.equal(new URL(matchesURL('2026/27',undefined,123,'other'),'https://example.com').searchParams.get('view'),'other');
 
 const sandbox=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'lisjaki-content-integration-')));
 try {

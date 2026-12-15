@@ -127,5 +127,10 @@
     "name": "Erazem Šluga",
     "number": 17,
     "opponent": true
+  },
+  {
+    "initials": "AK",
+    "name": "Aleksander Knavs",
+    "guest": true
   }
 ]

@@ -4,6 +4,12 @@ export const normalizeClub = (name: string) => name.normalize("NFD").replace(/[\
 export const isClubMatch = (match: PlayedMatch | UpcomingMatch, club: string) =>
   [match.home, match.away].some(name => normalizeClub(name) === normalizeClub(club));
 
+export function matchesScope(match: PlayedMatch | UpcomingMatch, scope: string) {
+  if (scope === "all") return true;
+  if (scope === "other") return match.category === "other";
+  return match.category !== "other" && match.season === scope;
+}
+
 export function matchOutcome(match: PlayedMatch) {
   const home = normalizeClub(match.home) === normalizeClub("Lisjaki Naklo");
   const difference = home ? match.homeScore - match.awayScore : match.awayScore - match.homeScore;
@@ -11,13 +17,13 @@ export function matchOutcome(match: PlayedMatch) {
 }
 
 export function recentForm(matches: PlayedMatch[], season: string) {
-  return matches.filter(match => match.season === season)
+  return matches.filter(match => match.category !== "other" && match.season === season)
     .sort((a, b) => b.kickoff.localeCompare(a.kickoff) || b.id - a.id)
     .slice(0, 5).reverse();
 }
 
-export function matchesURL(season: string, club?: string, matchId?: number) {
-  const params = new URLSearchParams({ season, view: "matches" });
+export function matchesURL(season: string, club?: string, matchId?: number, category?: PlayedMatch["category"]) {
+  const params = new URLSearchParams({ season, view: category === "other" ? "other" : "matches" });
   if (club && normalizeClub(club) !== normalizeClub("Lisjaki Naklo")) params.set("club", club);
   return `/tekme?${params}${matchId === undefined ? "" : `#tekma-${matchId}`}`;
 }

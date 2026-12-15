@@ -4,8 +4,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SeasonSelect from "@/components/SeasonSelect";
-import { activeSeason, playedMatches, leagueSeasons } from "@/data/matches";
+import { activeSeason, playedMatches, leagueSeasons, type PlayedMatch } from "@/data/matches";
 import { playerMap } from "@/data/team";
+import { matchesScope } from "@/lib/football-results";
 
 interface PlayerStat {
   initials: string;
@@ -15,19 +16,20 @@ interface PlayerStat {
   goals: number;
 }
 
-function calculateStats(season: string): PlayerStat[] {
+function calculateStats(matches: PlayedMatch[]): PlayerStat[] {
   const stats = new Map<string, PlayerStat>();
 
-  for (const match of playedMatches) {
-    if (!match.details || (season !== "all" && match.season !== season)) continue;
+  for (const match of matches) {
+    if (!match.details) continue;
 
     const lisjakiDetails =
       match.home === "Lisjaki Naklo" ? match.details.home : match.details.away;
 
-    const allPlayers = [
+    const allPlayers = new Set([
       ...lisjakiDetails.lineup,
       ...(lisjakiDetails.substitutions ?? []),
-    ];
+      ...lisjakiDetails.goalscorers.map(goal => goal.player),
+    ]);
 
     for (const initials of allPlayers) {
       const player = playerMap.get(initials);
@@ -39,12 +41,8 @@ function calculateStats(season: string): PlayerStat[] {
     }
 
     for (const goal of lisjakiDetails.goalscorers) {
-      const player = playerMap.get(goal.player);
-      if (!player || player.opponent) continue;
-      if (!stats.has(goal.player)) {
-        stats.set(goal.player, { initials: goal.player, name: player.name, number: player.number, appearances: 0, goals: 0 });
-      }
-      stats.get(goal.player)!.goals++;
+      const scorer = stats.get(goal.player);
+      if (scorer) scorer.goals++;
     }
   }
 
@@ -64,12 +62,12 @@ const Statistika = () => {
   const [sortKey, setSortKey] = useState<SortKey>("appearances");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
 
-  const allStats = calculateStats(season);
   const recordedMatches = playedMatches.filter((match) => {
-    if (season !== "all" && match.season !== season) return false;
+    if (!matchesScope(match, season)) return false;
     const details = match.home === "Lisjaki Naklo" ? match.details?.home : match.details?.away;
     return details && (details.lineup.length > 0 || details.goalscorers.length > 0 || (details.substitutions?.length ?? 0) > 0);
   });
+  const allStats = calculateStats(recordedMatches);
   const firstRecordedMatch = [...recordedMatches].sort((a, b) => a.kickoff.localeCompare(b.kickoff))[0];
   const statisticsStartDate = firstRecordedMatch
     ? new Intl.DateTimeFormat("sl-SI", { day: "numeric", month: "numeric", year: "numeric", timeZone: "Europe/Ljubljana" }).format(new Date(firstRecordedMatch.kickoff))
@@ -118,9 +116,9 @@ const Statistika = () => {
               </h1>
             </div>
             <p className="text-muted-foreground text-lg">
-              {selectedLeague ? `${season} · Liga ${selectedLeague.group}` : "Vse sezone"} · {recordedMatches.length} tekem z evidenco
+              {selectedLeague ? `${season} · Liga ${selectedLeague.group}` : season === "other" ? "Ostalo" : "Vse tekme"} · {recordedMatches.length} tekem z evidenco
             </p>
-            <div className="mt-6"><SeasonSelect value={season} onChange={setSeason} includeAll /></div>
+            <div className="mt-6"><SeasonSelect value={season} onChange={setSeason} includeAll includeOther /></div>
             {statisticsStartDate && (
               <p className="mt-3 text-sm text-muted-foreground">
                 Statistika nastopov in zadetkov se vodi od {statisticsStartDate} dalje. Upoštevani so le vpisani podatki o postavah in strelcih.

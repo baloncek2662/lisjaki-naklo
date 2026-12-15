@@ -8,6 +8,7 @@ export interface NewsArticle {
   content: string;
   imageFit?: "contain";
   gallerySlug?: string;
+  matchId?: number;
 }
 
 import records from './content/news.json';

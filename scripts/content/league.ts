@@ -74,7 +74,7 @@ export function parseLeague(html:string, config:Settings, season:string, asOf:st
   }
   if (!imported.size) throw new Error('No club fixtures parsed; league markup may have changed');
   for (const record of confirmedMatches) {
-    if (record.season!==season || ![record.home,record.away].some(team=>normalize(team)===normalize(config.club))) continue;
+    if (record.category==='other' || record.season!==season || ![record.home,record.away].some(team=>normalize(team)===normalize(config.club))) continue;
     groupResults.set(record.id,record);
     groupKickoffs.set(record.id,record.kickoff);
   }

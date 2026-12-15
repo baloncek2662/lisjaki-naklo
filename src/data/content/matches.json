@@ -1,6 +1,78 @@
 {
   "played": [
     {
+      "id": 10,
+      "season": "2026/27",
+      "category": "other",
+      "kickoff": "2026-12-13T14:00:00+01:00",
+      "home": "Lisjaki Naklo",
+      "away": "Victoria Sport Agency",
+      "date": "13. dec. 2026",
+      "location": "Športni park Naklo",
+      "homeScore": 3,
+      "awayScore": 5,
+      "details": {
+        "home": {
+          "goalscorers": [
+            {
+              "player": "GM"
+            },
+            {
+              "player": "GP"
+            },
+            {
+              "player": "TH"
+            }
+          ],
+          "lineup": [
+            "TC",
+            "MP",
+            "JR",
+            "DP",
+            "UM",
+            "EP",
+            "GP",
+            "TH",
+            "BL",
+            "AK",
+            "JJ",
+            "DN",
+            "GM"
+          ]
+        },
+        "away": {
+          "goalscorers": [],
+          "lineup": []
+        }
+      }
+    },
+    {
+      "id": 9,
+      "season": "2026/27",
+      "category": "other",
+      "kickoff": "2026-11-07T00:00:00+01:00",
+      "home": "Lisjaki Naklo",
+      "away": "Na'Klani",
+      "date": "7. nov. 2026",
+      "location": "Športni park Naklo",
+      "homeScore": 1,
+      "awayScore": 2,
+      "details": {
+        "home": {
+          "goalscorers": [
+            {
+              "player": "GP"
+            }
+          ],
+          "lineup": []
+        },
+        "away": {
+          "goalscorers": [],
+          "lineup": []
+        }
+      }
+    },
+    {
       "id": 6706,
       "season": "2026/27",
       "kickoff": "2026-10-18T09:15:00+02:00",
@@ -509,6 +581,7 @@
     {
       "id": 8,
       "season": "2025/26",
+      "category": "other",
       "kickoff": "2026-02-28T00:00:00+01:00",
       "home": "Lisjaki Naklo",
       "away": "Na'Klani",
@@ -658,6 +731,8 @@
     8,
     6683,
     6693,
-    6706
+    6706,
+    9,
+    10
   ]
 }

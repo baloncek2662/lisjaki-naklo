@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { getNewsArticleBySlug } from "@/data/news";
+import { playedMatches } from "@/data/matches";
+import { matchesURL } from "@/lib/football-results";
 
 // Simple markdown renderer
 const renderMarkdown = (content: string): string => {
@@ -82,6 +84,8 @@ const NovicaDetail = () => {
     );
   }
 
+  const match = playedMatches.find(match => match.id === article.matchId);
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -121,11 +125,14 @@ const NovicaDetail = () => {
               className="prose prose-lg max-w-none"
               dangerouslySetInnerHTML={{ __html: renderMarkdown(article.content) }}
             />
-            {article.gallerySlug && (
-              <Button asChild className="mt-8">
+            {(match || article.gallerySlug) && <div className="mt-8 flex flex-wrap gap-3">
+              {match && <Button asChild variant="outline">
+                <Link to={matchesURL(match.season, undefined, match.id, match.category)}>Oglej si tekmo</Link>
+              </Button>}
+              {article.gallerySlug && <Button asChild>
                 <Link to={`/galerija/${article.gallerySlug}`}>Oglej si album</Link>
-              </Button>
-            )}
+              </Button>}
+            </div>}
           </div>
         </article>
 

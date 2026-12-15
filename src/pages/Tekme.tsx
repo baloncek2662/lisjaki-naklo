@@ -8,7 +8,7 @@ import { playedMatches, upcomingMatches, pendingMatches, leagueSources, activeSe
 import StandingsTable from "@/components/StandingsTable";
 import SeasonSelect from "@/components/SeasonSelect";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { isClubMatch, normalizeClub } from "@/lib/football-results";
+import { isClubMatch, matchesScope, normalizeClub } from "@/lib/football-results";
 import MatchTeamDetails from "@/components/MatchTeamDetails";
 
 const MatchCard = ({ match }: { match: PlayedMatch | UpcomingMatch }) => {
@@ -109,22 +109,37 @@ const Tekme = () => {
   const { hash } = useLocation();
   const requestedSeason = params.get("season");
   const season = requestedSeason && Object.prototype.hasOwnProperty.call(leagueSources, requestedSeason) ? requestedSeason : activeSeason;
-  const tab = params.get("view") === "standings" ? "standings" : "matches";
-  const setFilter = (key: string, value: string) => setParams(previous => {
+  const view = params.get("view");
+  const tab = view === "standings" ? "standings" : "matches";
+  const scope = view === "other" || view === "all" ? view : season;
+  const isLeagueSeason = scope === season;
+  const selectCompetition = (value: string) => setParams(previous => {
     const next = new URLSearchParams(previous);
-    next.set(key, value);
+    if (value === "other" || value === "all") {
+      next.set("view", value);
+      next.delete("club");
+    } else {
+      next.set("season", value);
+      if (!isLeagueSeason) next.set("view", "matches");
+    }
+    return next;
+  });
+  const selectTab = (value: string) => setParams(previous => {
+    const next = new URLSearchParams(previous);
+    next.set("view", value);
     return next;
   });
   const requestedClub = params.get("club");
-  const seasonMatches = [...playedMatches, ...upcomingMatches, ...pendingMatches].filter(match => match.season === season);
-  const clubs = [...new Set(seasonMatches.flatMap(match => [match.home, match.away]))];
+  const inCategory = (match: PlayedMatch | UpcomingMatch) => matchesScope(match, scope);
+  const categoryMatches = [...playedMatches, ...upcomingMatches, ...pendingMatches].filter(inCategory);
+  const clubs = [...new Set(categoryMatches.flatMap(match => [match.home, match.away]))];
   const club = requestedClub ? clubs.find(name => normalizeClub(name) === normalizeClub(requestedClub)) ?? requestedClub : undefined;
-  const matchesFilter = (match: PlayedMatch | UpcomingMatch) => match.season === season && (!club || isClubMatch(match, club));
+  const matchesFilter = (match: PlayedMatch | UpcomingMatch) => inCategory(match) && (!club || isClubMatch(match, club));
   const results = playedMatches.filter(matchesFilter);
   const fixtures = upcomingMatches.filter(matchesFilter);
   const pending = pendingMatches.filter(matchesFilter);
   useEffect(() => {
-    if (tab !== "matches") return;
+    if (tab === "standings") return;
     const target = /^#tekma-\d+$/.test(hash) ? hash.slice(1) : undefined;
     if (!target) {
       window.scrollTo(0, 0);
@@ -132,7 +147,7 @@ const Tekme = () => {
     }
     const frame = requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: "start" }));
     return () => cancelAnimationFrame(frame);
-  }, [hash, tab, season, club]);
+  }, [hash, tab, scope, club]);
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -144,16 +159,16 @@ const Tekme = () => {
               Tekme in lestvica
             </h1>
             <p className="text-muted-foreground text-lg">
-              Liga malega nogometa
+              {scope === "other" ? "Veliki nogomet" : scope === "all" ? "Vse tekme" : "Liga malega nogometa"}
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <SeasonSelect value={season} onChange={value => setFilter("season", value)} />
-              <a href={leagueSources[season]} target="_blank" rel="noopener noreferrer" className="text-sm text-primary underline">Vir: Športna zveza Radovljica</a>
+              <SeasonSelect value={scope} onChange={selectCompetition} includeAll includeOther />
+              {isLeagueSeason && <a href={leagueSources[season]} target="_blank" rel="noopener noreferrer" className="text-sm text-primary underline">Vir: Športna zveza Radovljica</a>}
             </div>
           </div>
         </section>
 
-        <Tabs value={tab} onValueChange={value => setFilter("view", value)}>
+        <Tabs value={tab} onValueChange={selectTab}>
           <div className="container mx-auto px-4 pt-6">
             <TabsList aria-label="Tekme in lestvica" className="h-12">
               <TabsTrigger value="matches" className="px-6 py-2">Tekme</TabsTrigger>
@@ -165,10 +180,10 @@ const Tekme = () => {
             {club && <div id="club-matches" className="container mx-auto px-4 pt-6 scroll-mt-24">
               <div className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-secondary px-4 py-3">
                 <p className="font-medium">Tekme Lisjakov proti {club}</p>
-                <Link to={`?${new URLSearchParams({ season, view: "matches" })}`} className="text-sm text-primary underline">Vse tekme</Link>
+                <Link to={`?${new URLSearchParams({ season, view: isLeagueSeason ? "matches" : scope })}`} className="text-sm text-primary underline">Vse tekme</Link>
               </div>
             </div>}
-            {season === activeSeason && fixtures.length > 0 && (
+            {(!isLeagueSeason || season === activeSeason) && fixtures.length > 0 && (
               <section className="py-12 md:py-16">
                 <div className="container mx-auto px-4">
                   <div className="flex items-center gap-3 mb-8">
@@ -190,7 +205,7 @@ const Tekme = () => {
               <section className="pb-12">
                 <div className="container mx-auto px-4">
                   <h2 className="mb-3 text-2xl font-bold">Čakamo na rezultat</h2>
-                  <p className="mb-6 text-muted-foreground">Rezultat še ni objavljen pri organizatorju lige.</p>
+                  {isLeagueSeason && <p className="mb-6 text-muted-foreground">Rezultat še ni objavljen pri organizatorju lige.</p>}
                   <div className="grid gap-4">{pending.map((match) => <MatchCard key={match.id} match={match} />)}</div>
                 </div>
               </section>
@@ -204,7 +219,7 @@ const Tekme = () => {
                     Odigrane Tekme
                   </h2>
                 </div>
-                {results.length === 0 && <p className="text-muted-foreground">{club ? "V tej sezoni ni zabeleženih tekem proti temu klubu." : "V tej sezoni še ni odigranih tekem."}</p>}
+                {results.length === 0 && <p className="text-muted-foreground">{club ? "Ni zabeleženih tekem proti temu klubu." : "Ni odigranih tekem."}</p>}
                 <div className="grid gap-4">
                   {results.map((match) => (
                     <MatchCard key={match.id} match={match} />
