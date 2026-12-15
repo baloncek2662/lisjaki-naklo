@@ -11,7 +11,7 @@ const StandingsTable = ({ season = activeSeason, showSeasonLink = true }: { seas
   const [details, setDetails] = useState(false);
   const table = standingsBySeason[season];
   return (
-    <section id="standings" className="py-12 md:py-16 bg-background">
+    <section id="standings" className="py-12 md:py-16">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-center gap-3 mb-8">
           <Trophy className="w-8 h-8 text-primary" />

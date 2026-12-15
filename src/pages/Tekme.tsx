@@ -149,7 +149,7 @@ const Tekme = () => {
       <Navbar />
 
       <main className="pt-14 md:pt-16">
-        <section className="bg-secondary py-6 md:py-8">
+        <section className="bg-secondary pt-6 pb-2 md:pt-8 md:pb-3">
           <div className="container mx-auto px-4">
             <h1 className="text-3xl md:text-4xl font-bold text-secondary-foreground mb-2">
               Tekme in lestvica
@@ -164,15 +164,15 @@ const Tekme = () => {
           </div>
         </section>
 
-        <Tabs value={tab} onValueChange={selectTab}>
-          <div className="container mx-auto px-4 pt-4">
-            <TabsList aria-label="Tekme in lestvica" className="h-11">
-              <TabsTrigger value="matches" className="px-5 py-2">Tekme</TabsTrigger>
-              <TabsTrigger value="standings" className="px-5 py-2">Lestvica</TabsTrigger>
+        <Tabs value={tab} onValueChange={selectTab} className="bg-secondary">
+          <div className="container mx-auto px-4">
+            <TabsList aria-label="Tekme in lestvica" className="h-11 gap-6 rounded-none bg-transparent p-0">
+              <TabsTrigger value="matches" className="h-11 rounded-none border-b-2 border-transparent px-1 py-2 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none">Tekme</TabsTrigger>
+              <TabsTrigger value="standings" className="h-11 rounded-none border-b-2 border-transparent px-1 py-2 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none">Lestvica</TabsTrigger>
             </TabsList>
           </div>
-          <TabsContent value="standings"><StandingsTable season={season} showSeasonLink={false} /></TabsContent>
-          <TabsContent value="matches">
+          <TabsContent value="standings" className="[&>section]:pt-4"><StandingsTable season={season} showSeasonLink={false} /></TabsContent>
+          <TabsContent value="matches" className="[&>section]:pt-4">
             {club && <div id="club-matches" className="container mx-auto px-4 pt-6 scroll-mt-24">
               <div className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-secondary px-4 py-3">
                 <p className="font-medium">Tekme Lisjakov proti {club}</p>
