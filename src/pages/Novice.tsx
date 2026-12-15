@@ -31,7 +31,7 @@ const Novice = () => {
                     <p className="mb-2 text-xs font-bold uppercase tracking-wider text-primary">
                       Najnovejša novica
                     </p>
-                    <div className="mb-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <div className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground">
                       <Calendar size={13} aria-hidden="true" />
                       <span>{featured.date}</span>
                     </div>
