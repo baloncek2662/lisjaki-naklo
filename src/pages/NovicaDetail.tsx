@@ -92,12 +92,12 @@ const NovicaDetail = () => {
 
       <main>
         {/* Hero Image */}
-        <div className="relative h-64 md:h-96 overflow-hidden mt-14 md:mt-16">
+        <div className="editorial-banner editorial-banner--image h-64 md:h-96 overflow-hidden mt-14 md:mt-16">
           <img
             src={article.image}
             alt={article.title}
             className={article.imageFit === "contain"
-              ? "w-full h-full object-contain bg-muted"
+              ? "w-full h-full object-contain"
               : "w-full h-full object-cover object-[center_42%]"}
           />
           {article.imageFit !== "contain" && (

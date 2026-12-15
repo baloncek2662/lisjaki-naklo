@@ -149,7 +149,7 @@ const Tekme = () => {
       <Navbar />
 
       <main className="pt-14 md:pt-16">
-        <section className="bg-secondary pt-6 pb-2 md:pt-8 md:pb-3">
+        <section className="editorial-banner pt-6 md:pt-8">
           <div className="container mx-auto px-4">
             <h1 className="text-3xl md:text-4xl font-bold text-secondary-foreground mb-2">
               Tekme in lestvica
@@ -164,7 +164,7 @@ const Tekme = () => {
           </div>
         </section>
 
-        <Tabs value={tab} onValueChange={selectTab} className="bg-secondary">
+        <Tabs value={tab} onValueChange={selectTab} className="bg-background">
           <div className="container mx-auto px-4">
             <TabsList aria-label="Tekme in lestvica" className="h-11 gap-6 rounded-none bg-transparent p-0">
               <TabsTrigger value="matches" className="h-11 rounded-none border-b-2 border-transparent px-1 py-2 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none">Tekme</TabsTrigger>

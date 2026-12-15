@@ -13,10 +13,10 @@ const Novice = () => {
       <Navbar />
 
       <main className="pt-14 md:pt-16">
-        <section aria-label="Novice" className="py-6 md:py-8">
-          <div className="container mx-auto px-4">
-            {featured && (
-              <article className="pb-6 md:pb-8">
+        <section aria-label="Novice">
+          {featured && (
+            <article className="editorial-banner py-8 md:py-12">
+              <div className="container mx-auto px-4">
                 <Link
                   to={`/novice/${featured.slug}`}
                   className="group grid items-center gap-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-10"
@@ -47,9 +47,10 @@ const Novice = () => {
                     </span>
                   </div>
                 </Link>
-              </article>
-            )}
-
+              </div>
+            </article>
+          )}
+          <div className="container mx-auto px-4 py-6 md:py-8">
             <NewsGrid articles={articles} />
           </div>
         </section>

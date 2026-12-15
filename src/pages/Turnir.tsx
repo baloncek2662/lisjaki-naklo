@@ -104,24 +104,22 @@ const Turnir = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
       <main className="pt-14 md:pt-16">
-        <section className="relative overflow-hidden bg-foreground text-background">
-          <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-primary/30 blur-3xl" />
-          <div className="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full border-[48px] border-primary/10" />
+        <section className="editorial-banner editorial-banner--inset">
           <div className="container relative mx-auto px-4 py-14 md:py-20">
             <div className="max-w-4xl">
               <div className="mb-5 flex flex-wrap items-center gap-3">
-                <Badge className="gap-2 border-primary/30 bg-primary/15 text-orange-200 hover:bg-primary/15">
+                <Badge className="gap-2 border-primary/30 bg-background/70 text-primary hover:bg-background/70">
                   <CircleDot size={14} className="text-primary" />
                   {phaseLabel[tournament.phase]}
                 </Badge>
-                <span className="text-sm text-background/60">
+                <span className="text-sm text-muted-foreground">
                   {progress.activePlayerCount} igralcev · 2 igrišči · predtekmovanje: 15 skupnih točk · zaključni nizi: do 21
                 </span>
               </div>
               <h1 className="max-w-3xl text-balance text-4xl font-black tracking-tight md:text-6xl">
                 Turnir odbojke <span className="text-primary">na mivki</span>
               </h1>
-              <p className="mt-5 max-w-2xl text-lg leading-relaxed text-background/70">
+              <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">
                 Naključne trojke, toliko predtekmovalnih krogov, kolikor dopušča čas, in osebna lestvica. Jokerjeva dodatna tekma se mu ne šteje v osebni rezultat.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">

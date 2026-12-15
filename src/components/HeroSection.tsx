@@ -4,44 +4,40 @@ import heroPitch from "@/assets/hero-2.jpg";
 
 const HeroSection = () => {
   return (
-    <section
-      id="home"
-      className="relative min-h-screen flex items-center justify-center pt-14 md:pt-16"
-    >
-      {/* Background Image */}
-      <div className="absolute inset-0 z-0">
-        <img
-          src={heroPitch}
-          alt="Lisjaki Naklo team photo"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-br from-charcoal/90 via-charcoal/80 to-primary/60" />
-      </div>
-
-      {/* Content */}
-      <div className="relative z-10 container mx-auto px-4 text-center">
-        <div className="max-w-3xl mx-auto">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-primary-foreground mb-6 animate-fade-in">
-            Dobrodošli na spletni strani športnega društva Lisjaki Naklo
+    <section id="home" className="home-hero">
+      <div className="home-hero-pitch" aria-hidden="true" />
+      <div className="container mx-auto px-4 home-hero-layout">
+        <div className="home-hero-copy">
+          <h1 className="home-hero-heading">
+            <span className="home-hero-name">Lisjaki Naklo</span>
           </h1>
 
-          <p className="text-lg md:text-xl text-primary-foreground/80 mb-8 animate-fade-in" style={{ animationDelay: "0.2s" }}>
-            Tu najdete najnovejše novice, rezultate in fotografije iz terena
+          <p className="text-lg md:text-xl text-muted-foreground mb-8">
+            Tu najdete najnovejše novice, rezultate in fotografije s terena
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fade-in" style={{ animationDelay: "0.4s" }}>
-            <a href="/tekme">
-              <Button variant="default" size="xl" className="gap-2">
+          <div className="flex flex-col sm:flex-row gap-4">
+            <Button variant="default" size="xl" className="gap-2" asChild>
+              <a href="/tekme">
                 <Trophy size={20} />
                 Zadnji Rezultati
-              </Button>
-            </a>
-            <a href="https://www.instagram.com/lisjakinaklo/" target="_blank" rel="noopener noreferrer">
-              <Button variant="hero" size="xl" className="gap-2">
+              </a>
+            </Button>
+            <Button variant="outline" size="xl" className="gap-2 border-foreground/30 bg-transparent hover:bg-background/50" asChild>
+              <a href="https://www.instagram.com/lisjakinaklo/" target="_blank" rel="noopener noreferrer">
                 <Instagram size={20} />
                 Spremljaj nas
-              </Button>
-            </a>
+              </a>
+            </Button>
           </div>
+        </div>
+        <div className="home-hero-photo">
+          <img
+            src={heroPitch}
+            alt="Lisjaki Naklo team photo"
+            className="block w-full h-auto"
+            width={2048}
+            height={1365}
+          />
         </div>
       </div>
     </section>

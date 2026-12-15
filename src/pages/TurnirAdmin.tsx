@@ -472,20 +472,20 @@ const TurnirAdmin = () => {
 
   return (
     <div className="min-h-screen bg-muted/30">
-      <header className="sticky top-0 z-40 border-b bg-foreground text-background shadow-lg">
+      <header className="editorial-admin-header sticky top-0 z-40 border-b text-foreground shadow-sm">
         <div className="container mx-auto flex min-h-16 flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
-            <Button asChild variant="ghost" size="icon" className="text-background hover:bg-background/10 hover:text-background">
+            <Button asChild variant="ghost" size="icon" className="text-foreground hover:bg-background/50 hover:text-foreground">
               <Link to="/turnir" aria-label="Nazaj na javno stran"><ArrowLeft /></Link>
             </Button>
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-primary">Organizatorska konzola</p>
-              <h1 className="text-base font-black sm:text-lg">Turnir odbojke na mivki</h1>
+              <h1 className="editorial-display text-base sm:text-lg">Turnir odbojke na mivki</h1>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <Badge className="bg-primary hover:bg-primary">{phaseLabels[tournament.phase]}</Badge>
-            <Button asChild variant="outline" size="sm" className="border-background/20 bg-transparent text-background hover:bg-background/10 hover:text-background">
+            <Button asChild variant="outline" size="sm" className="border-foreground/20 bg-transparent text-foreground hover:bg-background/50 hover:text-foreground">
               <Link to="/turnir">Javni prikaz</Link>
             </Button>
           </div>
@@ -516,9 +516,9 @@ const TurnirAdmin = () => {
               <CardContent className="grid gap-5 lg:grid-cols-2">
                 <div>
                   <Label htmlFor="novo-ime">Posamezni igralec</Label>
-                  <div className="mt-2 flex gap-2">
-                    <Input id="novo-ime" placeholder="Ime in priimek" value={newPlayerName} disabled={availabilityLocked} onChange={(event) => setNewPlayerName(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") addPlayer(); }} />
-                    <label className="flex shrink-0 items-center gap-2 rounded-md border px-3 text-sm"><Checkbox checked={newPlayerIsFemale} disabled={availabilityLocked} onCheckedChange={(checked) => setNewPlayerIsFemale(checked === true)} /> Ženska</label>
+                  <div className="mt-2 grid grid-cols-[auto_1fr] gap-2 sm:flex">
+                    <Input id="novo-ime" className="col-span-2 min-w-0 sm:flex-1" placeholder="Ime in priimek" value={newPlayerName} disabled={availabilityLocked} onChange={(event) => setNewPlayerName(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") addPlayer(); }} />
+                    <label className="flex h-10 shrink-0 items-center gap-2 rounded-md border px-3 text-sm"><Checkbox checked={newPlayerIsFemale} disabled={availabilityLocked} onCheckedChange={(checked) => setNewPlayerIsFemale(checked === true)} /> Ženska</label>
                     <Button onClick={addPlayer} disabled={availabilityLocked || !newPlayerName.trim()}><Plus size={18} /> Dodaj</Button>
                   </div>
                 </div>
@@ -534,7 +534,7 @@ const TurnirAdmin = () => {
             </Card>
 
             <Card>
-              <CardHeader className="flex-row items-center justify-between space-y-0">
+              <CardHeader className="items-start gap-3 space-y-0 sm:flex-row sm:items-center sm:justify-between">
                 <div><CardTitle>Seznam igralcev</CardTitle><p className="mt-1 text-sm text-muted-foreground">Aktivnih je lahko poljubno število igralcev (najmanj 6). Sistem manjkajoča mesta sam zapolni z jokerji.</p></div>
                 <div className="flex flex-wrap justify-end gap-2">
                   <Badge variant="outline">{activeFemaleCount} žensk · {activeMaleCount} moških</Badge>
@@ -560,7 +560,7 @@ const TurnirAdmin = () => {
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
                   <p className="max-w-2xl text-sm text-muted-foreground">Na začetku lahko pripravite več krogov. Po vsakem zaključenem krogu izberete nadaljevanje ali zaključni del; ko zmanjka načrtovanih krogov, jih lahko dodajate po enega.</p>
                   {!tournament.finals && tournament.rounds.length === 0 && (
-                    <div className="flex items-end gap-2">
+                    <div className="flex flex-wrap items-end gap-2">
                       <div>
                         <Label htmlFor="zacetno-stevilo-krogov">Število krogov</Label>
                         <Input
