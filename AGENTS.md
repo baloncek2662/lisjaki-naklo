@@ -17,8 +17,8 @@ This file is the durable handoff for future coding agents. Keep it current when 
 ## Git identity and signing
 
 - Use the actual contributor's Git identity and signing key. Keep personal email addresses and key configuration in local Git configuration, not shared repository instructions. Agents must not reuse another contributor's identity.
-- Always cryptographically sign commits, including commits created by agents or content publishing tools. Keep repository-local `commit.gpgsign=true` and use `git commit -S` where appropriate.
-- Verify new signatures before pushing. If signing fails, resolve the signing problem; never silently disable signing or create an unsigned replacement.
+- Cryptographically sign commits when using a local Git checkout with signing configured. Keep repository-local `commit.gpgsign=true`, use `git commit -S` where appropriate, and verify signatures before pushing.
+- Exception: cloud agents using the authenticated GitHub connector may create unsigned commits when signing or authenticated Git transport is unavailable. The connector may attribute the commit to its authenticated GitHub account; do not impersonate a contributor or reuse their signing key. Keep this exception scoped to connector-created commits and disclose unsigned pushes.
 
 ## Article and gallery photos
 

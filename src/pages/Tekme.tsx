@@ -8,7 +8,7 @@ import { playedMatches, upcomingMatches, pendingMatches, leagueSources, leagueSe
 import StandingsTable from "@/components/StandingsTable";
 import SeasonSelect from "@/components/SeasonSelect";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { isClubMatch, matchesScope, normalizeClub } from "@/lib/football-results";
+import { groupMatchesByCompetition, isClubMatch, matchesScope, normalizeClub } from "@/lib/football-results";
 import MatchTeamDetails from "@/components/MatchTeamDetails";
 
 const MatchCard = ({ match, awaitingResult = false }: { match: PlayedMatch | UpcomingMatch; awaitingResult?: boolean }) => {
@@ -111,30 +111,22 @@ const CompetitionMatches = ({ fixtures, pending, results }: {
   results: PlayedMatch[];
 }) => {
   const pendingIds = new Set(pending.map(match => match.id));
-  const competitions = new Map<string, (PlayedMatch | UpcomingMatch)[]>();
-  for (const match of [...fixtures, ...pending, ...results]) {
-    const competition = match.category === "other" ? "other" : match.season;
-    const matches = competitions.get(competition);
-    if (matches) matches.push(match);
-    else competitions.set(competition, [match]);
-  }
-  const groups = [...competitions].sort(([a], [b]) =>
-    Number(a === "other") - Number(b === "other") || b.localeCompare(a)
-  );
+  const groups = groupMatchesByCompetition([...fixtures, ...pending, ...results]);
 
   return (
     <div className="container mx-auto space-y-4 px-4 pb-8 pt-4 md:space-y-6">
-      {groups.map(([competition, matches]) => {
+      {groups.map(({ competition, matches }) => {
+        const groupId = `competition-${competition}-${matches[0].id}`;
         const isOther = competition === "other";
         const league = leagueSeasons.find(({ season }) => season === competition);
         return (
-          <section key={competition} aria-labelledby={`competition-${competition}`} className="overflow-hidden rounded-xl border border-border bg-card">
+          <section key={groupId} aria-labelledby={groupId} className="overflow-hidden rounded-xl border border-border bg-card">
             <header className="flex items-center gap-3 border-b border-border bg-secondary/60 px-3 py-2.5 sm:px-4">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-background text-primary">
                 <Trophy aria-hidden="true" size={18} />
               </span>
               <div>
-                <h2 id={`competition-${competition}`} className="text-sm font-bold sm:text-base">
+                <h2 id={groupId} className="text-sm font-bold sm:text-base">
                   {isOther ? "Ostalo" : "Liga malega nogometa"}
                 </h2>
                 <p className="text-xs text-muted-foreground">

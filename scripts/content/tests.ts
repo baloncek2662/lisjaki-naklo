@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { parseLeague } from './league';
 import { displayTime, mergeLeague, updateStandings, resolvePlayer, validateStandings } from './model';
 import { audit, load } from './store';
-import { matchOutcome, recentForm, normalizeClub, isClubMatch, matchesScope, matchesURL } from '../../src/lib/football-results';
+import { matchOutcome, recentForm, normalizeClub, isClubMatch, matchesScope, matchesURL, groupMatchesByCompetition } from '../../src/lib/football-results';
 import { galleryImageURL } from '../../src/lib/gallery-images';
 
 const root=process.cwd(), data=load(root);
@@ -65,6 +65,23 @@ assert(matchesScope(nonLeagueMatch,'all'));
 assert(!matchesScope(nonLeagueMatch,sample.season));
 assert(!matchesScope(sample,'other'));
 assert(matchesScope(sample,'all'));
+// All competitions share a timeline, and repeated competitions get separate headings.
+const timeline = [
+  {...sample, id: 1, kickoff: '2026-10-01T10:00:00+02:00'},
+  {...sample, id: 2, kickoff: '2026-10-02T10:00:00+02:00'},
+  {...nonLeagueMatch, id: 3, kickoff: '2026-10-03T10:00:00+02:00'},
+  {...sample, id: 4, kickoff: '2026-10-04T10:00:00+02:00'},
+  {...nonLeagueMatch, id: 5, kickoff: '2026-10-05T10:00:00+02:00'},
+  {...sample, id: 6, kickoff: '2026-10-06T10:00:00+02:00'},
+];
+assert.deepEqual(groupMatchesByCompetition([timeline[2],timeline[0],timeline[5],timeline[1],timeline[4],timeline[3]]).map(group=>[group.competition,group.matches.map(match=>match.id)]),[
+  [sample.season,[6]],['other',[5]],[sample.season,[4]],['other',[3]],[sample.season,[2,1]],
+]);
+assert.deepEqual(groupMatchesByCompetition([]),[]);
+const allMatches = [...data.matches.played,...data.matches.pending,...data.matches.upcoming];
+const allGroups = groupMatchesByCompetition(allMatches);
+assert.deepEqual(allGroups.flatMap(group=>group.matches.map(match=>match.id)),[...allMatches].sort((a,b)=>Date.parse(b.kickoff)-Date.parse(a.kickoff)||b.id-a.id).map(match=>match.id));
+assert(allGroups.some(group=>group.competition==='other'));
 const nonLeagueForm=parseLeague(html,data.settings,sample.season,'2026-10-12',[],[nonLeagueMatch]);
 assert(nonLeagueForm.standings.rows.every(row=>!row.form?.some(entry=>entry.matchId===nonLeagueMatch.id)));
 const expectedForm=data.matches.played.filter(match=>match.category!=='other' && match.season===data.settings.activeSeason).sort((a,b)=>b.kickoff.localeCompare(a.kickoff)||b.id-a.id).slice(0,5).reverse();

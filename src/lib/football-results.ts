@@ -10,6 +10,19 @@ export function matchesScope(match: PlayedMatch | UpcomingMatch, scope: string) 
   return match.category !== "other" && match.season === scope;
 }
 
+// Keep the full match list chronological; a competition may appear in multiple groups.
+export function groupMatchesByCompetition(matches: readonly (PlayedMatch | UpcomingMatch)[]) {
+  const sorted = [...matches].sort((a, b) => Date.parse(b.kickoff) - Date.parse(a.kickoff) || b.id - a.id);
+  const groups: { competition: string; matches: (PlayedMatch | UpcomingMatch)[] }[] = [];
+  for (const match of sorted) {
+    const competition = match.category === "other" ? "other" : match.season;
+    const previous = groups[groups.length - 1];
+    if (previous?.competition === competition) previous.matches.push(match);
+    else groups.push({ competition, matches: [match] });
+  }
+  return groups;
+}
+
 export function matchOutcome(match: PlayedMatch) {
   const home = normalizeClub(match.home) === normalizeClub("Lisjaki Naklo");
   const difference = home ? match.homeScore - match.awayScore : match.awayScore - match.homeScore;
