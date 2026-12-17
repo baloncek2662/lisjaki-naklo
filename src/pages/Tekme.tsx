@@ -4,14 +4,14 @@ import { Calendar, MapPin, Trophy, ChevronDown, ChevronUp } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { playedMatches, upcomingMatches, pendingMatches, leagueSources, activeSeason, type PlayedMatch, type UpcomingMatch } from "@/data/matches";
+import { playedMatches, upcomingMatches, pendingMatches, leagueSources, leagueSeasons, activeSeason, type PlayedMatch, type UpcomingMatch } from "@/data/matches";
 import StandingsTable from "@/components/StandingsTable";
 import SeasonSelect from "@/components/SeasonSelect";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { isClubMatch, matchesScope, normalizeClub } from "@/lib/football-results";
 import MatchTeamDetails from "@/components/MatchTeamDetails";
 
-const MatchCard = ({ match }: { match: PlayedMatch | UpcomingMatch }) => {
+const MatchCard = ({ match, awaitingResult = false }: { match: PlayedMatch | UpcomingMatch; awaitingResult?: boolean }) => {
   const isPlayed = "homeScore" in match;
   const [expanded, setExpanded] = useState(false);
 
@@ -36,6 +36,11 @@ const MatchCard = ({ match }: { match: PlayedMatch | UpcomingMatch }) => {
               lisjakiWon ? "bg-green-100 text-green-700" : isDraw ? "bg-yellow-100 text-yellow-700" : "bg-red-100 text-red-700"
             }`}>
               {lisjakiWon ? "Zmaga" : isDraw ? "Neodločeno" : "Poraz"}
+            </span>
+          )}
+          {awaitingResult && (
+            <span className="col-start-2 row-start-1 justify-self-end rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-muted-foreground md:col-start-3">
+              Čakamo na rezultat
             </span>
           )}
           <div className="col-span-2 row-start-2 grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 py-1 md:col-span-1 md:col-start-2 md:row-span-2 md:row-start-1 md:gap-4">
@@ -100,14 +105,62 @@ const MatchCard = ({ match }: { match: PlayedMatch | UpcomingMatch }) => {
   );
 };
 
+const CompetitionMatches = ({ fixtures, pending, results }: {
+  fixtures: UpcomingMatch[];
+  pending: UpcomingMatch[];
+  results: PlayedMatch[];
+}) => {
+  const pendingIds = new Set(pending.map(match => match.id));
+  const competitions = new Map<string, (PlayedMatch | UpcomingMatch)[]>();
+  for (const match of [...fixtures, ...pending, ...results]) {
+    const competition = match.category === "other" ? "other" : match.season;
+    const matches = competitions.get(competition);
+    if (matches) matches.push(match);
+    else competitions.set(competition, [match]);
+  }
+  const groups = [...competitions].sort(([a], [b]) =>
+    Number(a === "other") - Number(b === "other") || b.localeCompare(a)
+  );
+
+  return (
+    <div className="container mx-auto space-y-4 px-4 pb-8 pt-4 md:space-y-6">
+      {groups.map(([competition, matches]) => {
+        const isOther = competition === "other";
+        const league = leagueSeasons.find(({ season }) => season === competition);
+        return (
+          <section key={competition} aria-labelledby={`competition-${competition}`} className="overflow-hidden rounded-xl border border-border bg-card">
+            <header className="flex items-center gap-3 border-b border-border bg-secondary/60 px-3 py-2.5 sm:px-4">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-background text-primary">
+                <Trophy aria-hidden="true" size={18} />
+              </span>
+              <div>
+                <h2 id={`competition-${competition}`} className="text-sm font-bold sm:text-base">
+                  {isOther ? "Ostalo" : "Liga malega nogometa"}
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  {isOther ? "Veliki nogomet" : league ? `${competition} · Liga ${league.group}` : competition}
+                </p>
+              </div>
+            </header>
+            <div className="divide-y divide-border/50">
+              {matches.map(match => <MatchCard key={match.id} match={match} awaitingResult={pendingIds.has(match.id)} />)}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+};
+
 const Tekme = () => {
   const [params, setParams] = useSearchParams();
   const { hash } = useLocation();
   const requestedSeason = params.get("season");
-  const season = requestedSeason && Object.prototype.hasOwnProperty.call(leagueSources, requestedSeason) ? requestedSeason : activeSeason;
+  const selectedSeason = requestedSeason && Object.prototype.hasOwnProperty.call(leagueSources, requestedSeason) ? requestedSeason : undefined;
+  const season = selectedSeason ?? activeSeason;
   const view = params.get("view");
   const tab = view === "standings" ? "standings" : "matches";
-  const scope = view === "other" || view === "all" ? view : season;
+  const scope = view === "all" || view === "other" ? view : selectedSeason ?? (tab === "standings" ? activeSeason : "all");
   const isLeagueSeason = scope === season;
   const selectCompetition = (value: string) => setParams(previous => {
     const next = new URLSearchParams(previous);
@@ -134,6 +187,7 @@ const Tekme = () => {
   const results = playedMatches.filter(matchesFilter);
   const fixtures = upcomingMatches.filter(matchesFilter);
   const pending = pendingMatches.filter(matchesFilter);
+  const emptyResultsMessage = club ? "Ni zabeleženih tekem proti temu klubu." : "Ni odigranih tekem.";
   useEffect(() => {
     if (tab === "standings") return;
     const target = /^#tekma-\d+$/.test(hash) ? hash.slice(1) : undefined;
@@ -179,50 +233,56 @@ const Tekme = () => {
                 <Link to={`?${new URLSearchParams({ season, view: isLeagueSeason ? "matches" : scope })}`} className="text-sm text-primary underline">Vse tekme</Link>
               </div>
             </div>}
-            {(!isLeagueSeason || season === activeSeason) && fixtures.length > 0 && (
-              <section className="py-6 md:py-8">
+            {scope === "all" ? (
+              fixtures.length + pending.length + results.length > 0
+                ? <CompetitionMatches fixtures={fixtures} pending={pending} results={results} />
+                : <p className="container mx-auto px-4 py-6 text-muted-foreground">{emptyResultsMessage}</p>
+            ) : <>
+              {(!isLeagueSeason || season === activeSeason) && fixtures.length > 0 && (
+                <section className="py-6 md:py-8">
+                  <div className="container mx-auto px-4">
+                    <div className="flex items-center gap-3 mb-4">
+                      <Calendar className="text-primary" size={28} />
+                      <h2 className="text-2xl md:text-3xl font-bold text-foreground">
+                        Prihajajoče Tekme
+                      </h2>
+                    </div>
+                    <div className="divide-y divide-border/50 overflow-hidden rounded-xl bg-card">
+                      {fixtures.map((match) => (
+                        <MatchCard key={match.id} match={match} />
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              )}
+
+              {pending.length > 0 && (
+                <section className="py-6 md:py-8">
+                  <div className="container mx-auto px-4">
+                    <h2 className="mb-3 text-2xl font-bold">Čakamo na rezultat</h2>
+                    {isLeagueSeason && <p className="mb-6 text-muted-foreground">Rezultat še ni objavljen pri organizatorju lige.</p>}
+                    <div className="divide-y divide-border/50 overflow-hidden rounded-xl bg-card">{pending.map((match) => <MatchCard key={match.id} match={match} />)}</div>
+                  </div>
+                </section>
+              )}
+
+              <section className="py-6 md:py-8 bg-secondary">
                 <div className="container mx-auto px-4">
                   <div className="flex items-center gap-3 mb-4">
-                    <Calendar className="text-primary" size={28} />
+                    <Trophy className="text-primary" size={28} />
                     <h2 className="text-2xl md:text-3xl font-bold text-foreground">
-                      Prihajajoče Tekme
+                      Odigrane Tekme
                     </h2>
                   </div>
+                  {results.length === 0 && <p className="text-muted-foreground">{emptyResultsMessage}</p>}
                   <div className="divide-y divide-border/50 overflow-hidden rounded-xl bg-card">
-                    {fixtures.map((match) => (
+                    {results.map((match) => (
                       <MatchCard key={match.id} match={match} />
                     ))}
                   </div>
                 </div>
               </section>
-            )}
-
-            {pending.length > 0 && (
-              <section className="py-6 md:py-8">
-                <div className="container mx-auto px-4">
-                  <h2 className="mb-3 text-2xl font-bold">Čakamo na rezultat</h2>
-                  {isLeagueSeason && <p className="mb-6 text-muted-foreground">Rezultat še ni objavljen pri organizatorju lige.</p>}
-                  <div className="divide-y divide-border/50 overflow-hidden rounded-xl bg-card">{pending.map((match) => <MatchCard key={match.id} match={match} />)}</div>
-                </div>
-              </section>
-            )}
-
-            <section className="py-6 md:py-8 bg-secondary">
-              <div className="container mx-auto px-4">
-                <div className="flex items-center gap-3 mb-4">
-                  <Trophy className="text-primary" size={28} />
-                  <h2 className="text-2xl md:text-3xl font-bold text-foreground">
-                    Odigrane Tekme
-                  </h2>
-                </div>
-                {results.length === 0 && <p className="text-muted-foreground">{club ? "Ni zabeleženih tekem proti temu klubu." : "Ni odigranih tekem."}</p>}
-                <div className="divide-y divide-border/50 overflow-hidden rounded-xl bg-card">
-                  {results.map((match) => (
-                    <MatchCard key={match.id} match={match} />
-                  ))}
-                </div>
-              </div>
-            </section>
+            </>}
           </TabsContent>
         </Tabs>
       </main>
