@@ -27,7 +27,7 @@ const SponsorsSection = () => {
           {sponsors.map((sponsor, index) => (
             <Card
               key={index}
-              className="bg-card hover:shadow-lg transition-shadow duration-300 border-primary/20"
+              className="bg-white hover:shadow-lg transition-shadow duration-300 border-border"
             >
               <CardContent className="flex items-center justify-center p-6 w-[220px] h-[120px]">
                 {sponsor.logo ? (
