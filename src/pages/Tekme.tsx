@@ -22,77 +22,80 @@ const MatchCard = ({ match, awaitingResult = false }: { match: PlayedMatch | Upc
   );
   const isDraw = isPlayed && match.homeScore === match.awayScore;
 
+  const canExpand = isPlayed && Boolean(match.details);
+  const MatchRow = canExpand ? "button" : "div";
+
   return (
-    <Card id={`tekma-${match.id}`} className="scroll-mt-20 rounded-none border-0 bg-transparent shadow-none transition-colors hover:bg-secondary/40">
-      <CardContent className="p-3 sm:px-4">
-        <div className="grid h-32 grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 sm:h-28 md:h-16 md:grid-cols-[10rem_minmax(0,1fr)_10rem] md:grid-rows-2 md:gap-x-5">
-          <div className="col-start-1 row-start-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-muted-foreground text-xs">
-            <Calendar size={14} className="shrink-0" />
-            <span>{match.date}</span>
-            {"time" in match && match.time && <span>• {match.time}</span>}
-          </div>
-          {isPlayed && (
-            <span className={`col-start-2 row-start-1 justify-self-end rounded-full px-2.5 py-0.5 text-xs font-medium md:col-start-3 ${
-              lisjakiWon ? "bg-green-100 text-green-700" : isDraw ? "bg-yellow-100 text-yellow-700" : "bg-red-100 text-red-700"
-            }`}>
-              {lisjakiWon ? "Zmaga" : isDraw ? "Neodločeno" : "Poraz"}
+    <Card id={`tekma-${match.id}`} className="scroll-mt-20 rounded-none border-0 bg-transparent shadow-none">
+      <CardContent className="p-0">
+        <MatchRow
+          {...(canExpand ? {
+            type: "button" as const,
+            onClick: () => setExpanded(value => !value),
+            "aria-expanded": expanded,
+            "aria-controls": `tekma-${match.id}-details`,
+          } : {})}
+          className={`block w-full p-3 text-left sm:px-4 ${canExpand ? "cursor-pointer transition-colors hover:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary" : ""}`}
+        >
+          <span className="grid h-32 grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 sm:h-28 md:h-16 md:grid-cols-[10rem_minmax(0,1fr)_10rem] md:grid-rows-2 md:gap-x-5">
+            <span className="col-start-1 row-start-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-muted-foreground text-xs">
+              <Calendar size={14} className="shrink-0" />
+              <span>{match.date}</span>
+              {"time" in match && match.time && <span>• {match.time}</span>}
             </span>
-          )}
-          {awaitingResult && (
-            <span className="col-start-2 row-start-1 justify-self-end rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-muted-foreground md:col-start-3">
-              Čakamo na rezultat
+            {isPlayed && (
+              <span className={`col-start-2 row-start-1 justify-self-end rounded-full px-2.5 py-0.5 text-xs font-medium md:col-start-3 ${
+                lisjakiWon ? "bg-green-100 text-green-700" : isDraw ? "bg-yellow-100 text-yellow-700" : "bg-red-100 text-red-700"
+              }`}>
+                {lisjakiWon ? "Zmaga" : isDraw ? "Neodločeno" : "Poraz"}
+              </span>
+            )}
+            {awaitingResult && (
+              <span className="col-start-2 row-start-1 justify-self-end rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-muted-foreground md:col-start-3">
+                Čakamo na rezultat
+              </span>
+            )}
+            <span className="col-span-2 row-start-2 grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 py-1 md:col-span-1 md:col-start-2 md:row-span-2 md:row-start-1 md:gap-4">
+              <span className={`min-w-0 break-words text-right font-bold text-sm sm:text-base ${match.home === "Lisjaki Naklo" ? "text-primary" : "text-foreground"}`}>
+                {match.home}
+              </span>
+
+              <span className="min-w-[4.5rem] rounded-md bg-secondary px-2 py-1 text-center">
+                {isPlayed ? (
+                  <span className="flex items-center justify-center gap-1.5 font-numeric text-xl font-semibold leading-7 tabular-nums">
+                    <span className={match.home === "Lisjaki Naklo" ? "text-primary" : "text-foreground"}>
+                      {match.homeScore}
+                    </span>
+                    <span className="text-muted-foreground">:</span>
+                    <span className={match.away === "Lisjaki Naklo" ? "text-primary" : "text-foreground"}>
+                      {match.awayScore}
+                    </span>
+                  </span>
+                ) : (
+                  <span className="text-muted-foreground font-medium leading-7">vs</span>
+                )}
+              </span>
+
+              <span className={`min-w-0 break-words text-left font-bold text-sm sm:text-base ${match.away === "Lisjaki Naklo" ? "text-primary" : "text-foreground"}`}>
+                {match.away}
+              </span>
             </span>
-          )}
-          <div className="col-span-2 row-start-2 grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 py-1 md:col-span-1 md:col-start-2 md:row-span-2 md:row-start-1 md:gap-4">
-            <p className={`min-w-0 break-words text-right font-bold text-sm sm:text-base ${match.home === "Lisjaki Naklo" ? "text-primary" : "text-foreground"}`}>
-              {match.home}
-            </p>
 
-            <div className="min-w-[4.5rem] rounded-md bg-secondary px-2 py-1 text-center">
-              {isPlayed ? (
-                <div className="flex items-center justify-center gap-1.5 font-numeric text-xl font-semibold leading-7 tabular-nums">
-                  <span className={match.home === "Lisjaki Naklo" ? "text-primary" : "text-foreground"}>
-                    {match.homeScore}
-                  </span>
-                  <span className="text-muted-foreground">:</span>
-                  <span className={match.away === "Lisjaki Naklo" ? "text-primary" : "text-foreground"}>
-                    {match.awayScore}
-                  </span>
-                </div>
-              ) : (
-                <span className="text-muted-foreground font-medium leading-7">vs</span>
-              )}
-            </div>
+            <span className="col-start-1 row-start-3 flex min-w-0 items-center gap-1.5 text-muted-foreground text-xs md:row-start-2">
+              <MapPin size={13} className="shrink-0" />
+              <span>{match.location}</span>
+            </span>
 
-            <p className={`min-w-0 break-words text-left font-bold text-sm sm:text-base ${match.away === "Lisjaki Naklo" ? "text-primary" : "text-foreground"}`}>
-              {match.away}
-            </p>
-          </div>
-
-          <div className="col-start-1 row-start-3 flex min-w-0 items-center gap-1.5 text-muted-foreground text-xs md:row-start-2">
-            <MapPin size={13} className="shrink-0" />
-            <span>{match.location}</span>
-          </div>
-
-          {isPlayed && match.details && (
-            <button
-              type="button"
-              onClick={() => setExpanded(!expanded)}
-              aria-expanded={expanded}
-              aria-controls={`tekma-${match.id}-details`}
-              className="col-start-2 row-start-3 flex min-h-11 items-center justify-end gap-1 rounded text-xs font-medium text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:col-start-3 md:row-start-2 md:min-h-7"
-            >
-              {expanded ? (
-                <><ChevronUp size={14} /> Skrij podrobnosti</>
-              ) : (
-                <><ChevronDown size={14} /> Pokaži podrobnosti</>
-              )}
-            </button>
-          )}
-        </div>
+            {canExpand && (
+              <span className="col-start-2 row-start-3 flex items-center justify-end text-muted-foreground md:col-start-3 md:row-start-2">
+                {expanded ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
+              </span>
+            )}
+          </span>
+        </MatchRow>
 
         {isPlayed && match.details && (
-          <div id={`tekma-${match.id}-details`} hidden={!expanded} className="mt-3 border-t border-border pt-4">
+          <div id={`tekma-${match.id}-details`} hidden={!expanded} className="border-t border-border px-3 pb-3 pt-4 sm:px-4">
             <div className="flex gap-4 sm:gap-6">
               <MatchTeamDetails name={match.home} details={match.details.home} />
               <div className="w-px bg-border shrink-0" />
